@@ -52,12 +52,16 @@ enum ClockRenderer {
 
     // MARK: Entry point
 
-    static func draw(in ctx: CGContext, bounds: CGRect, angles: HandAngles, style: ClockStyle) {
+    /// `bounds` is filled with the background; the clock is sized and centred
+    /// in `layout` (defaults to `bounds`), e.g. the screen area below a notch.
+    static func draw(in ctx: CGContext, bounds: CGRect, layout: CGRect? = nil,
+                     angles: HandAngles, style: ClockStyle) {
         let ink = style.inverted ? gray(0.82) : gray(0.06)
         let face = style.inverted ? gray(0) : gray(1.0)
 
-        let side = min(bounds.width, bounds.height)
-        let center = CGPoint(x: bounds.midX, y: bounds.midY)
+        let area = layout ?? bounds
+        let side = min(area.width, area.height)
+        let center = CGPoint(x: area.midX, y: area.midY)
         let faceSide: CGFloat
 
         if style.showFrame {

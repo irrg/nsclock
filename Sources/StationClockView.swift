@@ -37,7 +37,20 @@ final class StationClockView: ScreenSaverView {
     override func draw(_ rect: NSRect) {
         guard let ctx = NSGraphicsContext.current?.cgContext else { return }
         let angles = ClockTime.angles(at: Date(), mode: settings.motion)
-        ClockRenderer.draw(in: ctx, bounds: bounds, angles: angles, style: settings.style)
+        ClockRenderer.draw(in: ctx, bounds: bounds, layout: layoutRect, angles: angles, style: settings.style)
+    }
+
+    /// On MacBooks with a camera notch the screen saver covers the full
+    /// display, including the strip beside the notch. Centre the clock in the
+    /// area below it so it doesn't look pushed up.
+    private var layoutRect: CGRect {
+        guard !isPreview, let screen = window?.screen else { return bounds }
+        let notch = screen.safeAreaInsets.top
+        // Only when our view really spans the notch strip.
+        guard notch > 0, bounds.height >= screen.frame.height - 1 else { return bounds }
+        var r = bounds
+        r.size.height -= notch   // y-up: the notch strip is at the top (maxY)
+        return r
     }
 
     override func animateOneFrame() {
